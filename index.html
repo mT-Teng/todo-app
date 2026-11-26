@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>مهامي | قائمة مهام بسيطة</title>
+  <meta name="description" content="قائمة مهام بسيطة: أضف مهامك، حدّد العاجل منها، وتابع نسبة إنجازك. تُحفظ في متصفحك.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="top">
+      <div>
+        <h1>مهامي</h1>
+        <p class="date" id="today-date"></p>
+      </div>
+      <div class="progress" id="progress" role="img" aria-label="نسبة الإنجاز ٠ بالمئة">
+        <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+          <circle class="ring-bg" cx="32" cy="32" r="26"></circle>
+          <circle class="ring-fg" id="ring" cx="32" cy="32" r="26"></circle>
+        </svg>
+        <span class="progress-pct" id="progress-pct" aria-hidden="true">٠٪</span>
+      </div>
+    </header>
+
+    <p class="summary" id="summary" aria-live="polite"></p>
+
+    <form class="add" id="add-form" novalidate>
+      <label class="sr-only" for="new-task">مهمة جديدة</label>
+      <input id="new-task" data-focus="new-task" type="text" maxlength="120" placeholder="ما الذي تريد إنجازه؟" autocomplete="off">
+      <button type="button" class="urgent-toggle" id="urgent-toggle" aria-pressed="false">عاجلة</button>
+      <button type="submit" class="add-btn">إضافة</button>
+    </form>
+    <p class="hint" id="hint" role="status"></p>
+
+    <div class="filters" id="filters" role="group" aria-label="تصفية المهام">
+      <button type="button" data-filter="all" aria-pressed="true">الكل <span class="count" id="count-all">٠</span></button>
+      <button type="button" data-filter="active" aria-pressed="false">المتبقية <span class="count" id="count-active">٠</span></button>
+      <button type="button" data-filter="done" aria-pressed="false">المنجزة <span class="count" id="count-done">٠</span></button>
+    </div>
+
+    <ul class="tasks" id="task-list"></ul>
+    <p class="empty" id="empty" hidden></p>
+
+    <footer class="bottom">
+      <button type="button" class="btn-text" id="clear-done">مسح المنجزة</button>
+      <p class="note">تُحفظ مهامك في هذا المتصفح فقط.</p>
+    </footer>
+  </main>
+
+  <noscript><p class="noscript">فعّل JavaScript لاستخدام قائمة المهام.</p></noscript>
+  <script src="script.js" defer></script>
+</body>
+</html>

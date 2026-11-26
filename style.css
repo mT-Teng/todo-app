@@ -1,0 +1,422 @@
+/* ==========================================================
+   مهامي | قائمة مهام
+   صفحة واحدة بلا بطاقات: صفوف نظيفة، ومربع إنجاز كبير،
+   وحلقة تقدم تُظهر نسبة ما أنجزته اليوم.
+   ========================================================== */
+
+:root {
+  --bg: #edf2f0;
+  --ink: #14231f;
+  --muted: #4b5f59;
+  --line: #c5d3ce;
+  --accent: #0b7a63;
+  --urgent: #b4420d;
+  --urgent-soft: #fbe5d8;
+  --focus: #1d4ed8;
+  --font: "Readex Pro", "Segoe UI", Tahoma, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  -webkit-text-size-adjust: 100%;
+}
+
+h1,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.app {
+  max-width: 38rem;
+  margin-inline: auto;
+  padding: clamp(1.5rem, 6vw, 3rem) 1.25rem 4rem;
+}
+
+/* ---------- الترويسة وحلقة التقدم ---------- */
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+h1 {
+  font-size: clamp(2.4rem, 8vw, 3.2rem);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.date {
+  color: var(--muted);
+}
+
+.progress {
+  position: relative;
+  width: 5.25rem;
+  height: 5.25rem;
+  flex: none;
+}
+
+.progress svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.ring-bg,
+.ring-fg {
+  fill: none;
+  stroke-width: 6;
+}
+
+.ring-bg {
+  stroke: var(--line);
+}
+
+.ring-fg {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  stroke-dasharray: 0 163.4;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ring-fg {
+    transition: stroke-dasharray 0.4s ease;
+  }
+}
+
+.progress-pct {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+
+.summary {
+  margin-top: 0.75rem;
+  color: var(--muted);
+  min-height: 1.7em;
+}
+
+/* ---------- إضافة مهمة ---------- */
+
+.add {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+
+.add input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  color: var(--ink);
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+}
+
+.add button,
+.edit-form button {
+  font: inherit;
+  font-weight: 600;
+  border-radius: 10px;
+  padding: 0.65rem 1.1rem;
+  min-height: 3rem;
+  cursor: pointer;
+}
+
+.add-btn {
+  background: var(--accent);
+  color: #fff;
+  border: 2px solid var(--accent);
+}
+
+.add-btn:hover {
+  background: #095f4d;
+  border-color: #095f4d;
+}
+
+.urgent-toggle {
+  background: transparent;
+  color: var(--urgent);
+  border: 2px solid var(--urgent);
+}
+
+.urgent-toggle[aria-pressed="true"] {
+  background: var(--urgent);
+  color: #fff;
+}
+
+.hint {
+  min-height: 1.7em;
+  margin-top: 0.4rem;
+  color: var(--urgent);
+  font-size: 0.95rem;
+}
+
+/* ---------- التصفية ---------- */
+
+.filters {
+  display: flex;
+  gap: 1.25rem;
+  border-bottom: 2px solid var(--line);
+  margin-top: 0.5rem;
+}
+
+.filters button {
+  font: inherit;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
+  padding: 0.5rem 0.1rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+
+.filters button[aria-pressed="true"] {
+  color: var(--ink);
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+
+.count {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* ---------- المهام ---------- */
+
+.task {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.task-main {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-height: 2.9rem;
+  cursor: pointer;
+}
+
+.task-check {
+  position: absolute;
+  inset-inline-start: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.task-mark {
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+}
+
+.task-mark::after {
+  content: "";
+  display: none;
+  width: 0.45rem;
+  height: 0.85rem;
+  border: solid #fff;
+  border-width: 0 3px 3px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+
+.task-check:checked + .task-mark {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.task-check:checked + .task-mark::after {
+  display: block;
+}
+
+.task-check:focus-visible + .task-mark {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.task.is-urgent:not(.is-done) .task-mark {
+  border-color: var(--urgent);
+}
+
+.task-text {
+  overflow-wrap: anywhere;
+}
+
+.task.is-done .task-text {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.task-flag {
+  flex: none;
+  background: var(--urgent-soft);
+  color: #8a3208;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.6;
+  padding: 0 0.6rem;
+  border-radius: 999px;
+}
+
+.task.is-done .task-flag {
+  display: none;
+}
+
+.task-actions {
+  display: flex;
+  gap: 0.1rem;
+}
+
+.btn-text {
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  padding: 0.4rem 0.6rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+
+.btn-text:hover:not(:disabled) {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.btn-text:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.btn-danger:hover:not(:disabled) {
+  color: var(--urgent);
+}
+
+.edit-form {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.35rem 0;
+}
+
+.edit-form input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  color: var(--ink);
+  background: #fff;
+  border: 2px solid var(--accent);
+  border-radius: 10px;
+  padding: 0.6rem 0.85rem;
+}
+
+.edit-form .save {
+  background: var(--accent);
+  color: #fff;
+  border: 2px solid var(--accent);
+}
+
+.edit-form .cancel {
+  background: transparent;
+  color: var(--ink);
+  border: 2px solid var(--line);
+}
+
+.empty {
+  text-align: center;
+  color: var(--muted);
+  padding: 2.5rem 0;
+}
+
+/* ---------- الأسفل ---------- */
+
+.bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-top: 1.5rem;
+}
+
+.note {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.noscript {
+  text-align: center;
+  padding: 1rem;
+}
+
+@media (max-width: 28rem) {
+  .add {
+    flex-wrap: wrap;
+  }
+
+  .add input {
+    flex-basis: 100%;
+  }
+
+  .add-btn {
+    flex: 1;
+  }
+}
